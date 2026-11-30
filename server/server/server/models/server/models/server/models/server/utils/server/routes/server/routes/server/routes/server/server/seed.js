@@ -41,3 +41,69 @@ async function seed() {
         rating: 4,
         tags: ['magic', 'coming-of-age']
       },
+      {
+        title: 'Cosmos',
+        author: sagan._id,
+        year: 1980,
+        genre: 'science',
+        read: true,
+        rating: 5,
+        tags: ['astronomy', 'space']
+      },
+      {
+        title: 'The Demon-Haunted World',
+        author: sagan._id,
+        year: 1995,
+        genre: 'science',
+        read: false,
+        rating: null,
+        tags: ['skepticism']
+      },
+      {
+        title: 'Sapiens',
+        author: harari._id,
+        year: 2011,
+        genre: 'history',
+        read: true,
+        rating: 4,
+        tags: ['anthropology', 'humanity']
+      },
+      {
+        title: 'Dune',
+        author: herbert._id,
+        year: 1965,
+        genre: 'fantasy',
+        read: false,
+        rating: null,
+        tags: ['epic', 'desert']
+      },
+      {
+        title: 'Kindred',
+        author: butler._id,
+        year: 1979,
+        genre: 'fiction',
+        read: true,
+        rating: 5,
+        tags: ['time-travel', 'classic']
+      },
+      {
+        title: 'Parable of the Sower',
+        author: butler._id,
+        year: 1993,
+        genre: 'fiction',
+        read: false,
+        rating: null,
+        tags: ['dystopia']
+      }
+    ]);
+
+    console.log('Seed completed: 5 authors and 8 books inserted.');
+  } catch (err) {
+    console.error('Seed failed:', err);
+    process.exitCode = 1;
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+seed();
