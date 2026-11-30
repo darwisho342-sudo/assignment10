@@ -50,7 +50,6 @@ const bookSchema = new mongoose.Schema(
         },
         {
           validator: function (v) {
-            // Only allow a non-null rating when read is true
             if (v !== null && !this.read) return false;
             return true;
           },
@@ -78,7 +77,6 @@ const bookSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Case-insensitive uniqueness on (title + author)
 bookSchema.index(
   { title: 1, author: 1 },
   { unique: true, collation: { locale: 'en', strength: 2 } }
