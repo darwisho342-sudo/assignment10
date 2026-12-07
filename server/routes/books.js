@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Book from '../models/Book.js';
 import Author from '../models/Author.js';
+import { withAuthorReferenceWrite } from '../author-references.js';
 import { parseBookQuery } from '../book-query.js';
 import { requireObjectBody, validateId } from '../middleware/http.js';
 
@@ -44,7 +45,7 @@ export function addBookRoutes(app) {
     res.json(book);
   });
 
-  app.post('/api/books', requireObjectBody, async (req, res) => {
+  app.post('/api/books', requireObjectBody, withAuthorReferenceWrite(async (req, res) => {
     if (Object.hasOwn(req.body, 'author') && !await authorExists(req.body.author)) {
       return res.status(400).json({ error: 'Author does not exist' });
     }
@@ -54,7 +55,7 @@ export function addBookRoutes(app) {
     await book.save();
     await book.populate('author', 'name');
     res.status(201).location(`/api/books/${book.id}`).json(book);
-  });
+  }));
 
   async function saveChanges(req, res) {
     const book = await Book.findOne(ownedBook(req));
@@ -71,8 +72,9 @@ export function addBookRoutes(app) {
     res.json(book);
   }
 
-  app.put('/api/books/:id', validateId, requireObjectBody, saveChanges);
-  app.patch('/api/books/:id', validateId, requireObjectBody, saveChanges);
+  const updateBook = withAuthorReferenceWrite(saveChanges);
+  app.put('/api/books/:id', validateId, requireObjectBody, updateBook);
+  app.patch('/api/books/:id', validateId, requireObjectBody, updateBook);
 
   app.delete('/api/books/:id', validateId, async (req, res) => {
     const book = await Book.findOneAndDelete(ownedBook(req));
