@@ -5,16 +5,16 @@ export async function getAuthors(signal) {
   return data;
 }
 
-export async function createAuthor(authorData) {
-  const { data } = await request('/api/authors', {
-    method: 'POST',
-    body: authorData
-  });
+export async function createAuthor(body) {
+  const { data } = await request('/api/authors', { method: 'POST', body });
+  return data;
+}
+
+export async function patchAuthor(id, body) {
+  const { data } = await request(`/api/authors/${id}`, { method: 'PATCH', body });
   return data;
 }
 
 export async function deleteAuthor(id) {
-  await request(`/api/authors/${id}`, {
-    method: 'DELETE'
-  });
+  await request(`/api/authors/${id}`, { method: 'DELETE' });
 }
