@@ -1,25 +1,23 @@
-import mongoose from 'mongoose';
-import { applyJsonTransform } from './transform.js';
-
-const currentYear = () => new Date().getFullYear();
+import mongoose from "mongoose";
+import { applyJsonTransform } from "./transform.js";
 
 const authorSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, 'Author name is required'],
+      required: true,
       trim: true,
-      minlength: [1, 'Author name must be at least 1 character'],
-      maxlength: [100, 'Author name must be at most 100 characters'],
+      minlength: 1,
+      maxlength: 100,
       unique: true
     },
     born: {
       type: Number,
-      min: [1000, 'Birth year must be at least 1000'],
-      max: [currentYear, 'Birth year cannot be in the future'],
+      min: 1000,
+      max: () => new Date().getFullYear(),
       validate: {
-        validator: (v) => v === undefined || v === null || Number.isInteger(v),
-        message: 'Birth year must be an integer'
+        validator: v => v == null || Number.isInteger(v),
+        message: "Birth year must be an integer"
       }
     }
   },
@@ -28,4 +26,4 @@ const authorSchema = new mongoose.Schema(
 
 applyJsonTransform(authorSchema);
 
-export default mongoose.model('Author', authorSchema);
+export default mongoose.model("Author", authorSchema);
