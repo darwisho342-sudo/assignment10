@@ -34,8 +34,10 @@ const bookSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 1000,
-      max: () => new Date().getFullYear(),
-      validate: Number.isInteger
+      validate: {
+        validator: year => Number.isInteger(year) && year <= new Date().getFullYear(),
+        message: "Publication year must be an integer and cannot be in the future"
+      }
     },
     genre: {
       type: String,
@@ -70,12 +72,12 @@ const bookSchema = new mongoose.Schema(
       }],
       default: [],
       validate: {
-        validator: arr => arr.length <= 5,
+        validator: tags => Array.isArray(tags) && tags.length <= 5,
         message: "Maximum 5 tags"
       }
     }
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 bookSchema.index(

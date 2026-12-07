@@ -14,10 +14,9 @@ const authorSchema = new mongoose.Schema(
     born: {
       type: Number,
       min: 1000,
-      max: () => new Date().getFullYear(),
       validate: {
-        validator: v => v == null || Number.isInteger(v),
-        message: "Birth year must be an integer"
+        validator: v => v == null || (Number.isInteger(v) && v <= new Date().getFullYear()),
+        message: "Birth year must be an integer and cannot be in the future"
       }
     }
   },
