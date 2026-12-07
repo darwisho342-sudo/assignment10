@@ -1,0 +1,65 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #252a2f;
+  background: #f3f5f7;
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+h2 { font-size: 1.2rem; margin-bottom: .8rem; }
+h3 { font-size: 1.05rem; }
+
+.workspace, .login-panel { width: calc(100% - 2rem); margin: 2rem auto; }
+.workspace { max-width: 61rem; }
+.login-panel { max-width: 26rem; }
+.login-panel h2 { margin-top: .8rem; }
+.switch, .pagination { margin-top: .8rem; }
+.topbar { justify-content: space-between; margin-bottom: 1rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+fieldset.row { align-items: end; }
+
+.panel {
+  background: #fff;
+  padding: 1.1rem;
+  border: 1px solid #d4dbe1;
+  border-radius: .6rem;
+}
+.workspace > .panel { margin-bottom: .9rem; }
+
+input, select, button {
+  font: inherit;
+  min-height: 2.35rem;
+  border: 1px solid #8c9cab;
+  color: inherit;
+  border-radius: .35rem;
+  background: #fff;
+  padding: .3rem .55rem;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  color: #fff;
+  border-color: #244f76;
+  background: #244f76;
+}
+button.secondary { color: #244f76; background: #fff; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #287998; outline-offset: 2px; }
+
+label { display: grid; gap: .2rem; }
+.checkbox { display: flex; gap: .4rem; align-items: center; }
+input[type="checkbox"] { min-height: auto; }
+fieldset { padding: 0; margin: 0; min-width: 0; border: 0; }
+.form-grid, .filter-grid { display: grid; gap: .7rem; }
+.two-columns, .filter-grid { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+
+.statistics { display: flex; flex-wrap: wrap; gap: .9rem 1.5rem; margin: .6rem 0; }
+.statistics dd { margin: 0; font-size: 1.2rem; font-weight: 650; }
+.muted { font-size: .9rem; color: #475866; }
+.records { list-style: none; margin: .7rem 0; padding: 0; }
+.records li { padding: .6rem 0; border-bottom: 1px solid #d4dbe1; }
+.book p { margin: .3rem 0; }
+.book .actions { margin-top: .5rem; }
+.error { background: #fae7e6; color: #802820; padding: .6rem .8rem; border-radius: .35rem; margin: .5rem 0; }
