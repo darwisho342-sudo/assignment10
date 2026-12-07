@@ -24,7 +24,7 @@ export function parseBookQuery(query, owner) {
   }
 
   const filter = { owner };
-  if (q !== undefined) filter.title = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+  if (q !== undefined) filter.title = { $regex: q.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&'), $options: 'i' };
   if (genre !== undefined) filter.genre = genre;
   if (read !== undefined) filter.read = read === 'true';
   if (author !== undefined) filter.author = author;
