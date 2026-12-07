@@ -2,8 +2,9 @@ import mongoose from 'mongoose';
 
 export function logRequest(req, res, next) {
   const start = Date.now();
+  const path = req.path;
   res.on('finish', () => {
-    console.log('%s %s %d %dms', req.method, req.path, res.statusCode, Date.now() - start);
+    console.log('%s %s %d %dms', req.method, path, res.statusCode, Date.now() - start);
   });
   next();
 }
