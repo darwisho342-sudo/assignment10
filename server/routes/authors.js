@@ -1,89 +1,43 @@
-import express from 'express';
-import mongoose from 'mongoose';
 import Author from '../models/Author.js';
 import Book from '../models/Book.js';
-import { handleDbError } from '../utils/handleDbError.js';
+import { requireRole } from '../middleware/auth.js';
+import { requireObjectBody, validateId } from '../middleware/http.js';
 
-const router = express.Router();
+export function addAuthorRoutes(app) {
+  const adminOnly = requireRole('admin');
 
-router.get('/', async (req, res, next) => {
-  try {
-    const authors = await Author.find().sort({ name: 1 });
-    res.json(authors);
-  } catch (err) {
-    handleDbError(err, res, next);
-  }
-});
+  app.get('/api/authors', async (req, res) => {
+    res.json(await Author.find().sort({ name: 1 }));
+  });
 
-router.get('/:id', async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid author ID' });
-    }
+  app.get('/api/authors/:id', validateId, async (req, res) => {
     const author = await Author.findById(req.params.id);
-    if (!author) {
-      return res.status(404).json({ error: 'Author not found' });
-    }
+    if (!author) return res.status(404).json({ error: 'Author not found' });
     res.json(author);
-  } catch (err) {
-    handleDbError(err, res, next);
-  }
-});
+  });
 
-router.post('/', async (req, res, next) => {
-  try {
-    const { id, _id, ...body } = req.body;
-    const author = new Author(body);
-    await author.save();
+  app.post('/api/authors', requireObjectBody, async (req, res) => {
+    const { name, born } = req.body;
+    const author = await Author.create({ name, born });
     res.status(201).location(`/api/authors/${author.id}`).json(author);
-  } catch (err) {
-    handleDbError(err, res, next);
-  }
-});
+  });
 
-router.patch('/:id', async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid author ID' });
-    }
+  app.patch('/api/authors/:id', validateId, adminOnly, requireObjectBody, async (req, res) => {
     const author = await Author.findById(req.params.id);
-    if (!author) {
-      return res.status(404).json({ error: 'Author not found' });
-    }
-
-    const { id, _id, ...body } = req.body;
-    if (Object.hasOwn(body, 'name')) author.name = body.name;
-    if (Object.hasOwn(body, 'born')) author.born = body.born;
-
+    if (!author) return res.status(404).json({ error: 'Author not found' });
+    if (Object.hasOwn(req.body, 'name')) author.name = req.body.name;
+    if (Object.hasOwn(req.body, 'born')) author.born = req.body.born;
     await author.save();
     res.json(author);
-  } catch (err) {
-    handleDbError(err, res, next);
-  }
-});
+  });
 
-router.delete('/:id', async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid author ID' });
+  app.delete('/api/authors/:id', validateId, adminOnly, async (req, res) => {
+    // A shared author may be referenced by books owned by anyone.
+    if (await Book.exists({ author: req.params.id })) {
+      return res.status(409).json({ error: 'Cannot delete author who still has books' });
     }
-
-    const hasBooks = await Book.exists({ author: req.params.id });
-    if (hasBooks) {
-      return res.status(409).json({
-        error: 'Cannot delete author who still has books'
-      });
-    }
-
-    const deleted = await Author.findByIdAndDelete(req.params.id);
-    if (!deleted) {
-      return res.status(404).json({ error: 'Author not found' });
-    }
-
+    const author = await Author.findByIdAndDelete(req.params.id);
+    if (!author) return res.status(404).json({ error: 'Author not found' });
     res.status(204).end();
-  } catch (err) {
-    handleDbError(err, res, next);
-  }
-});
-
-export default router;
+  });
+}
