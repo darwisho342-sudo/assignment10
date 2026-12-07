@@ -1,29 +1,33 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+import { getSession } from '../session.js';
 
-export async function request(path, options = {}) {
-  const { headers, body, ...rest } = options;
+const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
+let onUnauthorized;
 
-  const res = await fetch(`${API_URL}${path}`, {
+export function setUnauthorizedHandler(handler) {
+  onUnauthorized = handler;
+}
+
+export async function request(path, { body, headers, ...options } = {}) {
+  const token = getSession()?.token;
+  const response = await fetch(apiUrl + path, {
+    ...options,
     headers: {
+      ...headers,
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...headers
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    ...rest
+    body: body !== undefined ? JSON.stringify(body) : undefined
   });
 
-  if (res.status === 204) {
-    return { data: null, headers: res.headers };
+  if (response.status === 401 && token && token === getSession()?.token) {
+    onUnauthorized?.();
   }
-
-  const data = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    const err = new Error(data?.error || `Request failed (${res.status})`);
-    err.status = res.status;
-    err.details = data?.details || [];
-    throw err;
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error(data?.error || `Request failed (${response.status})`);
+    error.details = data?.details ?? [];
+    error.status = response.status;
+    throw error;
   }
-
-  return { data, headers: res.headers };
+  return { data, headers: response.headers };
 }
