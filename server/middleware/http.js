@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 export function logRequest(req, res, next) {
   const start = Date.now();
   res.on('finish', () => {
-    console.log('%s %s %d %dms', req.method, req.originalUrl, res.statusCode, Date.now() - start);
+    console.log('%s %s %d %dms', req.method, req.path, res.statusCode, Date.now() - start);
   });
   next();
 }
