@@ -1,16 +1,33 @@
 import mongoose from 'mongoose';
 import Author from './models/Author.js';
 import Book from './models/Book.js';
-
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/readinglist';
+import User from './models/User.js';
+import { connectDatabase } from './database.js';
+import { hashPassword, passwordLengthMessage, validPassword } from './passwords.js';
 
 async function seed() {
-  try {
-    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
-    console.log('Connected to MongoDB for seeding');
+  const password = process.env.SEED_PASSWORD;
+  if (!validPassword(password)) {
+    console.error('SEED_PASSWORD: %s', passwordLengthMessage);
+    process.exitCode = 1;
+    return;
+  }
 
-    await Promise.all([Book.deleteMany({}), Author.deleteMany({})]);
-    await Promise.all([Author.init(), Book.init()]);
+  try {
+    await connectDatabase();
+    const hashes = await Promise.all([
+      hashPassword(password), hashPassword(password), hashPassword(password)
+    ]);
+
+    await Book.deleteMany({});
+    await Author.deleteMany({});
+    await User.deleteMany({});
+
+    const [firstReader, secondReader] = await User.insertMany([
+      { email: 'reader1@example.test', passwordHash: hashes[0] },
+      { email: 'reader2@example.test', passwordHash: hashes[1] },
+      { email: 'admin@example.test', passwordHash: hashes[2], role: 'admin' }
+    ]);
 
     const authors = await Author.insertMany([
       { name: 'Ursula K. Le Guin', born: 1929 },
@@ -22,7 +39,7 @@ async function seed() {
 
     const [leGuin, sagan, harari, herbert, butler] = authors;
 
-    await Book.insertMany([
+    const books = [
       {
         title: 'The Left Hand of Darkness',
         author: leGuin._id,
@@ -95,11 +112,15 @@ async function seed() {
         rating: null,
         tags: ['dystopia']
       }
-    ]);
+    ];
+    await Book.insertMany(books.map((book, index) => ({
+      ...book,
+      owner: (index < 5 ? firstReader : secondReader)._id
+    })));
 
-    console.log('Seed completed: 5 authors and 8 books inserted.');
+    console.log('Seeded two readers, one admin, five authors and eight books.');
   } catch (err) {
-    console.error('Seed failed:', err);
+    console.error('Seed failed (%s).', err.name);
     process.exitCode = 1;
   } finally {
     await mongoose.disconnect();
