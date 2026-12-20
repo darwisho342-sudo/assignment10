@@ -293,3 +293,62 @@ Keep-Alive: timeout=5
 {"error":"Book not found"}
 ```
 
+
+## mongosh output
+
+The shell ran against the local instance. The book stores an author ObjectId, which matches the author document’s _id. The compound index lists title and author and has unique set to true.
+
+```javascript
+db.books.findOne()
+{
+  _id: ObjectId('6b2826f40b85f862b2a647f2'),
+  title: 'The Left Hand of Darkness',
+  author: ObjectId('6b2826f40b85f862b2a647ed'),
+  year: 1969,
+  genre: 'fantasy',
+  read: true,
+  rating: 5,
+  tags: [ 'classic', 'hainish', 'award-winner' ],
+  __v: 0,
+  createdAt: ISODate('2026-12-20T19:05:24.304Z'),
+  updatedAt: ISODate('2026-12-20T19:05:24.304Z')
+}
+```
+
+```javascript
+db.authors.findOne()
+{
+  _id: ObjectId('6b2826f40b85f862b2a647ed'),
+  name: 'Ursula K. Le Guin',
+  born: 1929,
+  __v: 0,
+  createdAt: ISODate('2026-12-20T19:05:24.295Z'),
+  updatedAt: ISODate('2026-12-20T19:05:24.295Z')
+}
+```
+
+```javascript
+db.books.getIndexes()
+[
+  { v: 2, key: { _id: 1 }, name: '_id_' },
+  {
+    v: 2,
+    key: { title: 1, author: 1 },
+    name: 'title_1_author_1',
+    unique: true,
+    collation: {
+      locale: 'en',
+      caseLevel: false,
+      caseFirst: 'off',
+      strength: 2,
+      numericOrdering: false,
+      alternate: 'non-ignorable',
+      maxVariable: 'punct',
+      normalization: false,
+      backwards: false,
+      version: '57.1'
+    }
+  }
+]
+```
+
