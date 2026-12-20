@@ -382,3 +382,17 @@ In the isolated database, deleting an author directly left a book whose populate
 ### 7. Configuration
 
 The local connection string can be set through `MONGODB_URI` in the server environment or the local `.env` file. The repository includes an example file, and the server has a local default. A different database can be selected without changing the source code.
+
+## Self-study
+
+- The [Mongoose index documentation](https://mongoosejs.com/docs/guide.html#indexes) describes compound indexes. The book index combines title and author with an English collation at strength 2. A differently capitalized duplicate returned 409 in the test.
+- The [validation guide](https://mongoosejs.com/docs/validation.html) explains validation on save and the limits of update validators. The scratch experiment above showed why the routes save the full document.
+- The [Mongoose API](https://mongoosejs.com/docs/api/mongoose.html) distinguishes `isValidObjectId`, which checks whether a value can be cast, from `isObjectIdOrHexString`, which accepts ObjectIds or 24-character hex strings. The routes use the latter for IDs.
+- The [lean guide](https://mongoosejs.com/docs/tutorials/lean.html) explains that lean queries return plain objects. They do not run the document's `toJSON` transform, so these routes use Mongoose documents.
+- The [populate guide](https://mongoosejs.com/docs/populate.html) describes fetching referenced documents. A debug run showed a book query and an author query using `$in` for the author IDs, along with index initialization messages.
+- The statistics routes use aggregation to group books in MongoDB. Sorting by rating uses MongoDB's normal ordering, which puts null ratings first in ascending order and last in descending order.
+- The [Docker Compose logs reference](https://docs.docker.com/reference/cli/docker/compose/logs/) describes `docker compose logs mongo` for viewing the service output. Docker was unavailable for this run.
+
+## Challenges
+
+The original files were nested under repeated server and client directories. Restoring the layout also exposed an old owner field in the book schema, which was removed for this assignment. The isolated database run checked the API and persistence while leaving the Docker-specific experiment outstanding.
