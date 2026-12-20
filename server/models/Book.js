@@ -24,18 +24,14 @@ const bookSchema = new mongoose.Schema(
       ref: "Author",
       required: true
     },
-    owner: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      immutable: true
-    },
     year: {
       type: Number,
       required: true,
       min: 1000,
-      max: () => new Date().getFullYear(),
-      validate: Number.isInteger
+      validate: {
+        validator: v => Number.isInteger(v) && v <= new Date().getFullYear(),
+        message: 'Year must be an integer no later than the current year'
+      }
     },
     genre: {
       type: String,
@@ -79,7 +75,7 @@ const bookSchema = new mongoose.Schema(
 );
 
 bookSchema.index(
-  { owner: 1, title: 1, author: 1 },
+  { title: 1, author: 1 },
   {
     unique: true,
     collation: {
