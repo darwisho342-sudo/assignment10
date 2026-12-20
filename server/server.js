@@ -20,14 +20,6 @@ app.use(
   })
 );
 app.use(express.json());
-app.use('/api', (req, res, next) => {
-  if (['POST', 'PUT', 'PATCH'].includes(req.method) &&
-      (!req.body || typeof req.body !== 'object' || Array.isArray(req.body))) {
-    return res.status(400).json({ error: 'Send a JSON object as the request body' });
-  }
-  next();
-});
-
 app.use('/api/authors', authorsRouter);
 app.use('/api/books', booksRouter);
 app.use('/api/stats', statsRouter);

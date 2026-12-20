@@ -1,3 +1,4 @@
+import { requireBody } from '../utils/requireBody.js';
 import express from 'express';
 import mongoose from 'mongoose';
 import Book, { GENRES } from '../models/Book.js';
@@ -117,7 +118,7 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireBody, async (req, res, next) => {
   try {
     const { id, _id, ...body } = req.body;
 
@@ -135,7 +136,7 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-router.put('/:id', async (req, res, next) => {
+router.put('/:id', requireBody, async (req, res, next) => {
   try {
     if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid book ID' });
@@ -168,7 +169,7 @@ router.put('/:id', async (req, res, next) => {
   }
 });
 
-router.patch('/:id', async (req, res, next) => {
+router.patch('/:id', requireBody, async (req, res, next) => {
   try {
     if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid book ID' });

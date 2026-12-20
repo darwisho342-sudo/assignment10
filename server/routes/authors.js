@@ -1,3 +1,4 @@
+import { requireBody } from '../utils/requireBody.js';
 import express from 'express';
 import mongoose from 'mongoose';
 import Author from '../models/Author.js';
@@ -30,7 +31,7 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireBody, async (req, res, next) => {
   try {
     const { id, _id, ...body } = req.body;
     const author = new Author(body);
@@ -41,7 +42,7 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-router.patch('/:id', async (req, res, next) => {
+router.patch('/:id', requireBody, async (req, res, next) => {
   try {
     if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid author ID' });
