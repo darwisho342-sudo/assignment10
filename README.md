@@ -370,3 +370,15 @@ In a scratch run, `findByIdAndUpdate` accepted the future year without options. 
 ### 4. Missing and malformed IDs
 
 The API rejects a malformed ID with 400 before querying. A well-formed ID can be queried normally, but Mongoose returns `null` when no document matches. The route responds with 404 in that case.
+
+### 5. Embedding and references
+
+Tags are short values belonging to a book, so they are stored inside it. Authors have their own records and can be shared by many books. If tags acquired descriptions and were managed across books, a separate tag collection might make sense.
+
+### 6. Integrity and populate
+
+In the isolated database, deleting an author directly left a book whose populated author was `null`. The API checks for books before deleting an author to prevent that outcome in normal use. For a list with one populated author path, Mongoose usually sends one book query and one author query for the distinct IDs.
+
+### 7. Configuration
+
+The local connection string can be set through `MONGODB_URI` in the server environment or the local `.env` file. The repository includes an example file, and the server has a local default. A different database can be selected without changing the source code.
