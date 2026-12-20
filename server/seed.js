@@ -9,7 +9,8 @@ async function seed() {
     await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
     console.log('Connected to MongoDB for seeding');
 
-    await Promise.all([Book.deleteMany({}), Author.deleteMany({})]);
+    await Book.deleteMany({});
+    await Author.deleteMany({});
     await Promise.all([Author.init(), Book.init()]);
 
     const authors = await Author.insertMany([
