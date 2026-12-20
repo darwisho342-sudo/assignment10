@@ -352,3 +352,21 @@ db.books.getIndexes()
 ]
 ```
 
+
+## Reasoning questions
+
+### 1. Persistence
+
+Restarting the API and then restarting the local MongoDB process with the same data directory both left eight books. Starting MongoDB with a fresh directory gave zero books. The named volume in `compose.yaml` is intended to retain data across container replacement, but I could not run the Docker commands here.
+
+### 2. Unique index
+
+Creating the same book twice produced a `MongoServerError` with code `11000`. The database enforces the unique index when it writes the document, and the error helper converts that code to HTTP 409. Mongoose's `unique` option declares an index and does not run as a field validator.
+
+### 3. Update validators
+
+In a scratch run, `findByIdAndUpdate` accepted the future year without options. With `runValidators: true`, it raised a `ValidationError` for the year. The routes load the document, apply changes and call `save()` so validation can consider the whole book.
+
+### 4. Missing and malformed IDs
+
+The API rejects a malformed ID with 400 before querying. A well-formed ID can be queried normally, but Mongoose returns `null` when no document matches. The route responds with 404 in that case.
