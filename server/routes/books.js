@@ -7,7 +7,7 @@ import { handleDbError } from '../utils/handleDbError.js';
 const router = express.Router();
 
 async function verifyAuthorExists(authorId) {
-  if (!mongoose.isValidObjectId(authorId)) {
+  if (!mongoose.isObjectIdOrHexString(authorId)) {
     return false;
   }
   const exists = await Author.exists({ _id: authorId });
@@ -51,7 +51,7 @@ router.get('/', async (req, res, next) => {
     }
 
     if (author !== undefined) {
-      if (!mongoose.isValidObjectId(author)) {
+      if (!mongoose.isObjectIdOrHexString(author)) {
         return res.status(400).json({ error: 'Invalid author ID' });
       }
       filter.author = author;
@@ -104,7 +104,7 @@ router.get('/', async (req, res, next) => {
 
 router.get('/:id', async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid book ID' });
     }
     const book = await Book.findById(req.params.id).populate('author', 'name');
@@ -137,7 +137,7 @@ router.post('/', async (req, res, next) => {
 
 router.put('/:id', async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid book ID' });
     }
 
@@ -170,7 +170,7 @@ router.put('/:id', async (req, res, next) => {
 
 router.patch('/:id', async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid book ID' });
     }
 
@@ -202,7 +202,7 @@ router.patch('/:id', async (req, res, next) => {
 
 router.delete('/:id', async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid book ID' });
     }
     const deleted = await Book.findByIdAndDelete(req.params.id);

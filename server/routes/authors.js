@@ -17,7 +17,7 @@ router.get('/', async (req, res, next) => {
 
 router.get('/:id', async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid author ID' });
     }
     const author = await Author.findById(req.params.id);
@@ -43,7 +43,7 @@ router.post('/', async (req, res, next) => {
 
 router.patch('/:id', async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid author ID' });
     }
     const author = await Author.findById(req.params.id);
@@ -64,7 +64,7 @@ router.patch('/:id', async (req, res, next) => {
 
 router.delete('/:id', async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
       return res.status(400).json({ error: 'Invalid author ID' });
     }
 
